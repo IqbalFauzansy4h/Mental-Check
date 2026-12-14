@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cek Kondisi Mental Gen Z · Sistem Pakar Backward Chaining</title>
+<meta name="claude:search" content="Tes skrining kesehatan mental untuk Generasi Z berbasis sistem pakar backward chaining. Pengguna mengisi nama dan umur, menjawab 42 pernyataan bergaya DASS-42 dengan empat pilihan, lalu melihat tingkat depresi, kecemasan, dan stres beserta penelusuran aturannya. Tampilan terang dan tenang. Bukan alat diagnosis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#beranda">Cek Mental</a>
+    <button type="button" class="burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="menu">&#9776;</button>
+    <nav id="menu" class="menu" aria-label="Menu utama">
+      <a href="#beranda" data-p="beranda">Beranda</a>
+      <a href="#riwayat" data-p="riwayat">Riwayat</a>
+      <a href="#admin" data-p="admin" id="nav-admin" hidden>Admin</a>
+      <span class="nav-user" id="nav-user" hidden></span>
+      <a href="#login" data-p="login" id="nav-login">Masuk</a>
+      <button type="button" class="linkbtn" id="nav-logout" hidden>Keluar</button>
+    </nav>
+  </div>
+</header>
+<main>
+<section id="p-beranda" class="page">
+  <h1>Cek kondisi mentalmu</h1>
+  <p class="lead">Sistem pakar backward chaining untuk membaca tingkat depresi, kecemasan, dan stres pada Generasi Z, mengikuti rancangan penelitian Istya, Astutik &amp; Hindarto (2024).</p>
+  <div class="note">Hasil ini hanya gambaran awal. Hanya psikolog, psikiater, atau dokter yang bisa menilai kondisimu. Jika kamu merasa tidak aman atau ingin mengakhiri hidup, hubungi WhatsApp <a href="https://wa.me/6285702468014" target="_blank" rel="noopener"><b>085702468014</b></a> atau datangi rumah saya, biar saya jamu. Jika keadaannya darurat, datangi IGD terdekat.</div>
+
+  <!-- 1. Data diri -->
+  <section id="v-start" class="card">
+    <h2>1. Data diri</h2>
+    <p class="muted" id="guest-hint" style="margin-top:0">Ingin hasil tesmu tersimpan? <a href="#login">Masuk atau daftar</a> dulu.</p>
+    <form id="f-start" novalidate>
+      <label class="f">Nama<input type="text" id="nama" autocomplete="given-name" maxlength="40"></label>
+      <label class="f">Umur<input type="number" id="umur" inputmode="numeric" min="10" max="60"></label>
+      <p class="err" id="err-start" role="alert"></p>
+      <button type="submit">Mulai tes</button>
+    </form>
+  </section>
+
+  <!-- 2. Kuesioner -->
+  <section id="v-quiz" hidden>
+    <div class="prog"><span id="prog-text" class="muted">0 dari 42 terjawab</span><div class="bar"><i id="prog-bar"></i></div></div>
+    <p class="muted">Pilih yang paling sesuai dengan keadaanmu selama seminggu terakhir (mengacu pada DASS-42). Semua pernyataan harus dijawab.</p>
+    <div id="qs"></div>
+    <p class="err" id="err-quiz" role="alert"></p>
+    <button type="button" id="btn-submit">Lihat hasil</button>
+  </section>
+
+  <!-- 3. Hasil -->
+  <section id="v-result" hidden>
+    <div class="card"><h2 id="r-title">Hasil</h2><p id="r-sum" style="margin:0"></p></div>
+    <div id="r-save"></div>
+    <div id="r-care"></div>
+    <div id="r-cards"></div>
+    <div class="actions"><button type="button" class="ghost" id="btn-again">Ulangi tes</button></div>
+  </section>
+
+  <details class="card" style="margin-top:24px">
+    <summary>Basis pengetahuan yang dipakai</summary>
+    <p class="muted">Gejala berasal dari DASS-42 (42 pernyataan), dikelompokkan ke tiga penyakit lewat tiga aturan IF-OR-THEN. Setiap jawaban punya bobot 0 sampai 3, dijumlahkan per penyakit lalu dicocokkan dengan tabel tingkatan.</p>
+    <div class="scroll"><table id="t-rules"></table></div>
+    <p class="muted" style="margin-bottom:0">Catatan: tabel jurnal berhenti di batas atas tingkat Berat (27, 19, dan 33). Di aplikasi ini, skor di atas batas itu tetap dihitung Berat.</p>
+  </details>
+
+  </section>
+
+  <!-- Riwayat -->
+  <section id="p-riwayat" class="page" hidden>
+    <h1>Riwayat tes</h1>
+    <p class="lead">Semua hasil tes yang pernah kamu simpan. Kamu bisa melihat detail, mengubah nama atau umur, atau menghapusnya.</p>
+    <div id="hist-list"></div>
+  </section>
+
+  <!-- Masuk / Daftar -->
+  <section id="p-login" class="page" hidden>
+    <h1>Akun</h1>
+    <p class="muted" id="login-msg"></p>
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab on" id="tab-in" role="tab" aria-selected="true">Masuk</button>
+        <button type="button" class="tab" id="tab-up" role="tab" aria-selected="false">Daftar</button>
+      </div>
+      <form id="f-login" novalidate>
+        <label class="f">Username<input type="text" id="l-user" autocomplete="username" maxlength="20"></label>
+        <label class="f">Kata sandi<input type="password" id="l-pass" autocomplete="current-password"></label>
+        <p class="err" id="err-login" role="alert"></p>
+        <button type="submit">Masuk</button>
+      </form>
+      <form id="f-reg" novalidate hidden>
+        <label class="f">Nama<input type="text" id="r-nama" autocomplete="given-name" maxlength="40"></label>
+        <label class="f">Username<small class="muted">3 sampai 20 karakter: huruf kecil, angka, atau garis bawah</small><input type="text" id="r-user" autocomplete="username" maxlength="20"></label>
+        <label class="f">Kata sandi<small class="muted">Minimal 6 karakter</small><input type="password" id="r-pass" autocomplete="new-password"></label>
+        <p class="err" id="err-reg" role="alert"></p>
+        <button type="submit">Buat akun</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Admin -->
+  <section id="p-admin" class="page" hidden>
+    <h1>Panel admin</h1>
+    <p class="lead">Kelola pengguna dan seluruh riwayat tes. Ubah atau hapus data lewat tombol di tiap baris.</p>
+    <div id="admin-body"></div>
+  </section>
+
+  <footer>
+    <p>Sumber rancangan: Istya, R. A., Astutik, I. R. I., &amp; Hindarto, H. (2024). Sistem pakar deteksi kondisi kesehatan mental pada Generasi Z menggunakan metode backward chaining. <i>JIPI, 9</i>(1), 67–78. <a href="https://doi.org/10.29100/jipi.v9i1.4283" target="_blank" rel="noopener">doi.org/10.29100/jipi.v9i1.4283</a></p>
+    <p>Akurasi 91,67% (11 dari 12 kasus uji pakar) adalah hasil pengujian di jurnal, bukan hasil pengujian aplikasi ini. Saran dan teks penjelasan di sini ditulis sebagai edukasi umum, bukan bagian dari jurnal.</p>
+  </footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <form id="dlg-form" novalidate>
+    <h2 id="dlg-title"></h2>
+    <div id="dlg-body"></div>
+    <p class="err" id="dlg-err" role="alert"></p>
+    <div class="actions">
+      <button type="submit" id="dlg-ok">Simpan</button>
+      <button type="button" class="ghost" id="dlg-cancel">Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
